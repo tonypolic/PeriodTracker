@@ -242,6 +242,102 @@ class PeriodDatabaseHelper(context: Context) : SQLiteOpenHelper(
         }
     }
 
+    fun restoreBackup(
+        periods: List<PeriodEntry>,
+        dailyLogs: List<DailyLog>,
+        settings: CycleSettings,
+        replaceExisting: Boolean
+    ) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (replaceExisting) {
+                db.delete(TABLE_PERIODS, null, null)
+                db.delete(TABLE_DAILY_LOGS, null, null)
+                periods.sortedBy { it.startDate }.forEach { entry ->
+                    upsertPeriodInternal(db, entry.copy(id = 0L))
+                }
+                dailyLogs.filter { !it.isEmpty }.forEach { log ->
+                    upsertDailyLogInternal(db, log)
+                }
+                saveSettings(settings)
+            } else {
+                val existingByStart = getAllPeriods().associateBy { it.startDate }
+                periods.sortedBy { it.startDate }.forEach { entry ->
+                    val existing = existingByStart[entry.startDate]
+                    if (existing != null) {
+                        upsertPeriodInternal(db, entry.copy(id = existing.id))
+                    } else {
+                        upsertPeriodInternal(db, entry.copy(id = 0L))
+                    }
+                }
+                dailyLogs.filter { !it.isEmpty }.forEach { log ->
+                    upsertDailyLogInternal(db, log)
+                }
+            }
+            setLastNotifiedPredictedStart(null)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun upsertPeriodInternal(db: SQLiteDatabase, entry: PeriodEntry): Long {
+        val normalizedEnd = entry.endDate?.let { end ->
+            if (end.isBefore(entry.startDate)) entry.startDate else end
+        }
+        val values = ContentValues().apply {
+            put(COL_START_DATE, entry.startDate.toString())
+            if (normalizedEnd != null) {
+                put(COL_END_DATE, normalizedEnd.toString())
+            } else {
+                putNull(COL_END_DATE)
+            }
+            put(COL_FLOW_LEVEL, entry.flowLevel.name)
+            put(COL_SYMPTOMS, entry.symptoms.joinToString(",") { it.name })
+            if (entry.mood != null) {
+                put(COL_MOOD, entry.mood.name)
+            } else {
+                putNull(COL_MOOD)
+            }
+            put(COL_NOTES, entry.notes)
+        }
+        return if (entry.id == 0L) {
+            db.insert(TABLE_PERIODS, null, values)
+        } else {
+            val updated = db.update(
+                TABLE_PERIODS,
+                values,
+                "$COL_ID = ?",
+                arrayOf(entry.id.toString())
+            )
+            if (updated == 0) {
+                db.insert(TABLE_PERIODS, null, values)
+            } else {
+                entry.id
+            }
+        }
+    }
+
+    private fun upsertDailyLogInternal(db: SQLiteDatabase, log: DailyLog) {
+        if (log.isEmpty) {
+            db.delete(TABLE_DAILY_LOGS, "$COL_DATE = ?", arrayOf(log.date.toString()))
+            return
+        }
+        val values = ContentValues().apply {
+            put(COL_DATE, log.date.toString())
+            put(COL_FLOW_LEVEL, log.flowLevel.name)
+            put(COL_SYMPTOMS, log.symptoms.joinToString(",") { it.name })
+            if (log.mood != null) {
+                put(COL_MOOD, log.mood.name)
+            } else {
+                putNull(COL_MOOD)
+            }
+            put(COL_NOTES, log.notes)
+        }
+        db.insertWithOnConflict(TABLE_DAILY_LOGS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
     private fun parseSymptoms(raw: String): Set<Symptom> {
         if (raw.isBlank()) return emptySet()
         return raw.split(",")

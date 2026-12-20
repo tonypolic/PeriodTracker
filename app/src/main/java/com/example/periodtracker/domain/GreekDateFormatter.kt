@@ -59,11 +59,15 @@ object GreekDateFormatter {
 
     fun buildExportSummary(
         periods: List<PeriodEntry>,
-        summary: CycleSummary
+        summary: CycleSummary,
+        rangeLabel: String? = null
     ): String {
         val sb = StringBuilder()
         sb.appendLine("Ιστορικό Γυναικολογικής Περιόδου")
         sb.appendLine("================================")
+        if (!rangeLabel.isNullOrBlank()) {
+            sb.appendLine("Εύρος αναφοράς: $rangeLabel")
+        }
         sb.appendLine("Μέση διάρκεια κύκλου: ${summary.averageCycleLength} ημέρες")
         sb.appendLine("Μέση διάρκεια περιόδου: ${summary.averagePeriodLength} ημέρες")
         summary.nextPredictedStart?.let {
