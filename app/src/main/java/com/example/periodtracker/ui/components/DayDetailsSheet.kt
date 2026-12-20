@@ -30,7 +30,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -59,16 +59,16 @@ fun DayDetailsSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var flowLevel by remember(date, existingDailyLog) {
+    var flowLevel by rememberSaveable(date, existingDailyLog, stateSaver = FlowLevelSaver) {
         mutableStateOf(existingDailyLog?.flowLevel ?: FlowLevel.NONE)
     }
-    var symptoms by remember(date, existingDailyLog) {
+    var symptoms by rememberSaveable(date, existingDailyLog, stateSaver = SymptomSetSaver) {
         mutableStateOf(existingDailyLog?.symptoms ?: emptySet())
     }
-    var mood by remember(date, existingDailyLog) {
+    var mood by rememberSaveable(date, existingDailyLog, stateSaver = NullableMoodSaver) {
         mutableStateOf(existingDailyLog?.mood)
     }
-    var notes by remember(date, existingDailyLog) {
+    var notes by rememberSaveable(date, existingDailyLog) {
         mutableStateOf(existingDailyLog?.notes ?: "")
     }
 

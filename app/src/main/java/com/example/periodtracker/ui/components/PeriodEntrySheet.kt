@@ -30,7 +30,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,35 +53,36 @@ fun PeriodEntrySheet(
     onDelete: (Long) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val entryKey = existingEntry?.id ?: -1L
 
-    var startDate by remember(existingEntry, defaultStartDate) {
+    var startDate by rememberSaveable(entryKey, defaultStartDate, stateSaver = LocalDateSaver) {
         mutableStateOf(existingEntry?.startDate ?: defaultStartDate)
     }
-    var isOngoing by remember(existingEntry) {
+    var isOngoing by rememberSaveable(entryKey) {
         mutableStateOf(existingEntry?.isOngoing ?: false)
     }
-    var endDate by remember(existingEntry, defaultStartDate, defaultPeriodLengthDays) {
+    var endDate by rememberSaveable(entryKey, defaultStartDate, defaultPeriodLengthDays, stateSaver = LocalDateSaver) {
         mutableStateOf(
             existingEntry?.endDate
                 ?: defaultStartDate.plusDays((defaultPeriodLengthDays - 1).coerceAtLeast(0).toLong())
         )
     }
-    var flowLevel by remember(existingEntry) {
+    var flowLevel by rememberSaveable(entryKey, stateSaver = FlowLevelSaver) {
         mutableStateOf(existingEntry?.flowLevel ?: FlowLevel.MEDIUM)
     }
-    var symptoms by remember(existingEntry) {
+    var symptoms by rememberSaveable(entryKey, stateSaver = SymptomSetSaver) {
         mutableStateOf(existingEntry?.symptoms ?: emptySet())
     }
-    var mood by remember(existingEntry) {
+    var mood by rememberSaveable(entryKey, stateSaver = NullableMoodSaver) {
         mutableStateOf(existingEntry?.mood)
     }
-    var notes by remember(existingEntry) {
+    var notes by rememberSaveable(entryKey) {
         mutableStateOf(existingEntry?.notes ?: "")
     }
 
-    var showStartPicker by remember { mutableStateOf(false) }
-    var showEndPicker by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showStartPicker by rememberSaveable { mutableStateOf(false) }
+    var showEndPicker by rememberSaveable { mutableStateOf(false) }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

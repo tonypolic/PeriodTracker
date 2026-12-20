@@ -1,6 +1,8 @@
 package com.example.periodtracker.data.repository
 
 import android.content.Context
+import com.example.periodtracker.data.backup.PeriodTrackerBackup
+import com.example.periodtracker.data.backup.RestoreStats
 import com.example.periodtracker.data.local.PeriodDatabaseHelper
 import com.example.periodtracker.data.model.CycleSettings
 import com.example.periodtracker.data.model.DailyLog
@@ -27,6 +29,7 @@ interface PeriodRepository {
     suspend fun deleteDailyLog(date: LocalDate)
     suspend fun updateSettings(settings: CycleSettings)
     suspend fun clearAllData()
+    suspend fun restoreBackup(backup: PeriodTrackerBackup, replaceExisting: Boolean): RestoreStats
 }
 
 class LocalPeriodRepository private constructor(
@@ -141,6 +144,27 @@ class LocalPeriodRepository private constructor(
             dbHelper.clearAllData()
             dbHelper.setLastNotifiedPredictedStart(null)
             refreshData()
+        }
+    }
+
+    override suspend fun restoreBackup(
+        backup: PeriodTrackerBackup,
+        replaceExisting: Boolean
+    ): RestoreStats {
+        return withContext(Dispatchers.IO) {
+            dbHelper.restoreBackup(
+                periods = backup.periods,
+                dailyLogs = backup.dailyLogs,
+                settings = backup.settings,
+                replaceExisting = replaceExisting
+            )
+            _settings.value = dbHelper.getSettings()
+            refreshData()
+            RestoreStats(
+                periodsCount = backup.periods.size,
+                dailyLogsCount = backup.dailyLogs.size,
+                replacedExisting = replaceExisting
+            )
         }
     }
 

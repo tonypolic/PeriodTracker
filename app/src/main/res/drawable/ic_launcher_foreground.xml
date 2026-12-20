@@ -44,14 +44,15 @@
         android:strokeLineCap="round"
         android:strokeWidth="5.4" />
 
-    <!-- Central droplet -->
-    <path android:pathData="M54,40C56.8,45.0 63,51.8 63,58.5A9,9 0,1 1,45 58.5C45,51.8 51.2,45.0 54,40Z">
+    <!-- Central 3-petal lotus blossom (calm wellness motif) -->
+    <!-- Center petal -->
+    <path android:pathData="M54,41.5C58.2,47.5 58.2,56.5 54,64C49.8,56.5 49.8,47.5 54,41.5Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="56"
-                android:endY="68"
-                android:startX="52"
-                android:startY="40"
+                android:endX="54"
+                android:endY="64"
+                android:startX="54"
+                android:startY="41.5"
                 android:type="linear">
                 <item
                     android:color="#FFCA3D64"
@@ -63,11 +64,41 @@
         </aapt:attr>
     </path>
 
-    <!-- Delicate inner sheen on the droplet -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M48.5,55.8C48.0,58.1 48.7,60.7 50.6,62.3"
-        android:strokeColor="#4DFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.35" />
+    <!-- Left petal -->
+    <path android:pathData="M41.5,47.5C46.2,49.0 49.0,55.2 51.6,64.0C44.6,61.8 41.2,55.0 41.5,47.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="51.6"
+                android:endY="64"
+                android:startX="41.5"
+                android:startY="47.5"
+                android:type="linear">
+                <item
+                    android:color="#FFD96B89"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFB03A5B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right petal -->
+    <path android:pathData="M66.5,47.5C61.8,49.0 59.0,55.2 56.4,64.0C63.4,61.8 66.8,55.0 66.5,47.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="56.4"
+                android:endY="64"
+                android:startX="66.5"
+                android:startY="47.5"
+                android:type="linear">
+                <item
+                    android:color="#FFD96B89"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFB03A5B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
